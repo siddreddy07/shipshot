@@ -1,7 +1,19 @@
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, readFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import pixelmatch from "pixelmatch";
 import { chromium } from "playwright";
+import { PNG } from "pngjs";
+
+function isSame(oldShot: Buffer, newShot: Buffer) {
+  // turn the PNG files into raw pixels
+  const a = PNG.sync.read(oldShot);
+  const b = PNG.sync.read(newShot);
+  if (a.width !== b.width || a.height !== b.height) return false;
+
+  // pixelmatch returns how many pixels are different
+  return pixelmatch(a.data, b.data, undefined, a.width, a.height) === 0;
+}
 
 // The app address: baseUrl from .shipshot.json, or localhost:3000.
 export async function readBaseUrl(repoRoot: string): Promise<string> {
@@ -27,13 +39,18 @@ export async function captureScreens(repoRoot: string, routes: string[]) {
     const before = path.join(folder, name + "-before.png");
     const after = path.join(folder, name + "-after.png");
 
-    // The last screenshot becomes the "before".
+    await page.goto(baseUrl + route, { waitUntil: "networkidle" });
+    const shot = await page.screenshot(); // kept in memory, not saved yet
+
     if (existsSync(after)) {
-      await copyFile(after, before);
+      if (isSame(await readFile(after), shot)) {
+        console.log("No change:", route);
+        continue; // go to the next page
+      }
+      await copyFile(after, before); // old "after" becomes "before"
     }
 
-    await page.goto(baseUrl + route, { waitUntil: "networkidle" });
-    await page.screenshot({ path: after });
+    await writeFile(after, shot);
     console.log("Saved", after);
   }
 
