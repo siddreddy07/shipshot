@@ -1,23 +1,16 @@
-/* liquid glass navbar */
+/* full width glass: only a blur, no border or fill */
 .nav {
   position: fixed;
   z-index: 10;
-  top: 14px;
-  left: 50%;
-  translate: -50% 0;
-  width: min(560px, calc(100% - 28px));
+  top: 0;
+  left: 0;
+  right: 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 8px 8px 22px;
-  border-radius: 999px;
-  background: transparent;
-  -webkit-backdrop-filter: blur(10px) saturate(180%);
-  backdrop-filter: blur(10px) saturate(180%);
-  box-shadow:
-    inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.45),
-    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.25),
-    inset 0 0 12px rgba(255, 255, 255, 0.07);
+  padding: 14px clamp(20px, 5vw, 64px);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .brand {
@@ -27,7 +20,7 @@
 
 .navLink {
   font-size: 14px;
-  padding: 9px 16px;
+  padding: 9px 0;
   color: var(--ink);
 }
 
