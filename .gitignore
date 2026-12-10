@@ -36,3 +36,10 @@ yarn-error.log*
 # Misc
 .DS_Store
 *.pem
+
+# Local project notes
+project.md
+implementation.md
+
+# shipshot local state
+.shipshot/
