@@ -1,5 +1,5 @@
 import simpleGit from "simple-git";
-import { getCurrentCommit, getRepoRoot } from "./git.ts";
+import { getRepoRoot } from "./git.ts";
 import { readState } from "./state.ts";
 
 async function getBaseCommit(): Promise<string | null> {
@@ -26,16 +26,15 @@ export async function getChangesSince(): Promise<string[]> {
     const git = simpleGit(repoRoot);
     const baseCommit = await getBaseCommit();
     
-    const currentCommit = await getCurrentCommit();
-
     if (!baseCommit) {
         return [];
     }
 
-    const changes = await git.diff([`${baseCommit}..${currentCommit}`, "--name-only"]);
+    // Compares the base commit with the files on disk, so uncommitted edits show too.
+    const changes = await git.diff([baseCommit, "--name-only"]);
 
-    console.log(`Changes since ${baseCommit}:`, changes);
+    // git diff skips brand-new files, so list those separately.
+    const untracked = await git.raw(["ls-files", "--others", "--exclude-standard"]);
 
-    return changes.split("\n").filter(Boolean);
-
+    return (changes + untracked).split("\n").filter(Boolean);
 }
