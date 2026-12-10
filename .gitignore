@@ -43,3 +43,4 @@ implementation.md
 
 # shipshot local state
 .shipshot/
+.shipshot.json

@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "playwright": "^1.65.2",
     "simple-git": "^3.36.0"
   },
   "devDependencies": {
