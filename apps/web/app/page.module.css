@@ -51,11 +51,6 @@
   color: var(--mute);
 }
 
-/* the second half of the headline is quieter */
-.quiet {
-  color: var(--mute);
-}
-
 .hero .post {
   max-width: 18em;
   margin-top: 64px;
@@ -64,4 +59,30 @@
   line-height: 1.25;
   color: var(--ink);
   text-wrap: balance;
+}
+
+/* a light that sweeps across the grey words */
+.shine {
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  background: linear-gradient(110deg, var(--mute) 40%, #fff 50%, var(--mute) 60%);
+  background-size: 250% 100%;
+  background-clip: text;
+  color: transparent;
+  animation: shine 4s linear infinite;
+}
+
+@keyframes shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shine {
+    animation: none;
+  }
 }

@@ -18,7 +18,7 @@ export default function Home() {
         <main className={styles.hero}>
           <h1>
             <span data-rise>Show what</span>
-            <span data-rise className={styles.quiet}>
+            <span data-rise className={styles.shine}>
               you shipped.
             </span>
           </h1>
