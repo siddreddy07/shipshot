@@ -1,11 +1,27 @@
-import simpleGit from "simple-git";
+import { getChangesSince } from "./changes.ts";
 
-const git = simpleGit();
+export { getChangesSince };
 
-const isRepo = await git.checkIsRepo();
+// async function runShipshot() {
+//     const git = simpleGit();
+//     if (!(await git.checkIsRepo())) {
+//         console.error("Not a git repository.");
+//         return;
+//     }
+//     const repoRoot = await git.revparse(["--show-toplevel"]);
+//     const currentCommitHash = await git.revparse(["HEAD"]);
+//     try {
+//         const state = await readState(repoRoot);
+//         if (state) {
+//             // Do something with the existing state
+//             console.log("Last run commit hash:", state.lastRunCommit);
+//         }
+//     } catch (error) {
+//         console.error("Error reading state:", error);
+//     }
+//     await saveState(repoRoot, currentCommitHash);
+// }
 
-console.log("Is Git repository:", isRepo);
+// await runShipshot();
 
-if (!isRepo) {
-  throw new Error("Not a Git repository. Run git init first.");
-}
+console.log(await getChangesSince());
