@@ -4,6 +4,7 @@ import path from "node:path";
 import pixelmatch from "pixelmatch";
 import { chromium } from "playwright";
 import { PNG } from "pngjs";
+import { makeCompare } from "./compose.ts";
 
 function isSame(oldShot: Buffer, newShot: Buffer) {
   // turn the PNG files into raw pixels
@@ -42,16 +43,24 @@ export async function captureScreens(repoRoot: string, routes: string[]) {
     await page.goto(baseUrl + route, { waitUntil: "networkidle" });
     const shot = await page.screenshot(); // kept in memory, not saved yet
 
-    if (existsSync(after)) {
+    const hasOldShot = existsSync(after);
+    if (hasOldShot) {
       if (isSame(await readFile(after), shot)) {
         console.log("No change:", route);
         continue; // go to the next page
       }
       await copyFile(after, before); // old "after" becomes "before"
+      console.log("Saved", before);
     }
 
     await writeFile(after, shot);
     console.log("Saved", after);
+
+    // a first run has nothing to compare with
+    if (hasOldShot) {
+      const compare = path.join(folder, name + "-compare.png");
+      await makeCompare(before, after, compare);
+    }
   }
 
   await browser.close();
