@@ -5,6 +5,7 @@ import pixelmatch from "pixelmatch";
 import { chromium } from "playwright";
 import { PNG } from "pngjs";
 import { makeCompare } from "./compose.ts";
+import { recordGif } from "./record.ts";
 
 function isSame(oldShot: Buffer, newShot: Buffer) {
   // turn the PNG files into raw pixels
@@ -60,6 +61,7 @@ export async function captureScreens(repoRoot: string, routes: string[]) {
     if (hasOldShot) {
       const compare = path.join(folder, name + "-compare.png");
       await makeCompare(before, after, compare);
+      await recordGif(browser, baseUrl + route, path.join(folder, name + ".gif"));
     }
   }
 
