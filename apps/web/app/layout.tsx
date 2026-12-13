@@ -10,16 +10,19 @@ const display = Instrument_Serif({
 const body = DM_Sans({ subsets: ["latin"], variable: "--body" });
 
 export const metadata: Metadata = {
-  title: "shipshot: show what you shipped",
-  description: "Turns a coding session into a before/after and a post.",
+  title: "shipshot: shipped something? Post about it.",
+  description: "Ask your coding agent. Our MCP handles the proof.",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body>{children}</body>
+    <html
+      lang="en"
+      className={`${display.variable} ${body.variable} motion-safe:scroll-smooth`}
+    >
+      <body className="font-sans">{children}</body>
     </html>
   );
 }

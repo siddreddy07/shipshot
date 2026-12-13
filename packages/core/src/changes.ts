@@ -38,3 +38,14 @@ export async function getChangesSince(): Promise<string[]> {
 
     return (changes + untracked).split("\n").filter(Boolean);
 }
+
+// The actual lines that changed, so the post writer knows what you did.
+export async function getDiff(): Promise<string> {
+  const git = simpleGit(await getRepoRoot());
+  const baseCommit = await getBaseCommit();
+  if (!baseCommit) return "";
+
+  // the lock file is long and says nothing useful, so leave it out
+  const diff = await git.diff([baseCommit, "--", ".", ":!pnpm-lock.yaml"]);
+  return diff.slice(0, 20000); // keep it small enough for Claude
+}
