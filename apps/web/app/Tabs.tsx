@@ -34,17 +34,11 @@ export function Tabs(props: Props) {
   return (
     <div ref={box} className="w-full min-w-0">
       <div className={`relative mx-auto mb-2 w-fit ${props.barClass}`}>
-        {/* soft light behind the bar, so there is something to see through it */}
-        <span
-          aria-hidden
-          className="animate-gradient absolute -inset-x-3 -inset-y-1 rounded-full bg-linear-to-r from-blue via-light/60 to-blue bg-size-[300%_100%] opacity-60 blur-lg"
-        />
-
         <div className="relative grid auto-cols-fr grid-flow-col rounded-full border border-white/15 bg-white/[0.06] p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-8px_14px_rgba(255,255,255,0.05),0_8px_24px_rgba(0,0,0,0.45)] backdrop-blur-xl backdrop-saturate-200">
           {/* the glass drop: it slides to the open tab with a little bounce */}
           <span
             aria-hidden
-            className="absolute inset-y-1 left-1 rounded-full bg-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.55),inset_0_-6px_10px_rgba(143,179,209,0.3),0_0_14px_rgba(143,179,209,0.35)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none"
+            className="absolute inset-y-1 left-1 rounded-full bg-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.4),0_0_10px_rgba(143,179,209,0.35)] transition-transform duration-500 ease-[cubic-bezier(0.34,1.45,0.64,1)] motion-reduce:transition-none"
             style={{
               width: `calc((100% - 8px) / ${props.labels.length})`,
               transform: `translateX(${on * 100}%)`,
