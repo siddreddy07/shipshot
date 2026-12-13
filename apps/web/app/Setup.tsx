@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const steps = [
   {
@@ -20,79 +20,93 @@ const steps = [
   },
 ];
 
-// A small terminal that types each step, then moves on to the next one.
+// Three setup steps that play in a loop. Click one to jump to it.
 export function Setup() {
   const [step, setStep] = useState(0);
-  const [typed, setTyped] = useState(0); // letters shown so far
-  const [auto, setAuto] = useState(true); // stops when you pick a step
   const [copied, setCopied] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
 
-  const { say, code } = steps[step]!;
-  const done = typed >= code.length;
+  // wait until the box is on screen, so the first command isn't typed unseen
+  useEffect(() => {
+    const watcher = new IntersectionObserver(
+      ([entry]) => entry?.isIntersecting && setSeen(true),
+      { threshold: 0.6 },
+    );
+    watcher.observe(box.current!);
+    return () => watcher.disconnect();
+  }, []);
 
-  function show(index: number) {
-    setStep(index);
-    setTyped(0);
+  function show(next: number) {
+    setStep(next);
     setCopied(false);
   }
 
-  useEffect(() => {
-    // type a few more letters
-    if (!done) {
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const timer = setTimeout(() => setTyped(calm ? code.length : typed + 2), 30);
-      return () => clearTimeout(timer);
-    }
-
-    // finished typing: wait a moment, then go to the next step
-    if (auto) {
-      const timer = setTimeout(() => show((step + 1) % steps.length), 2600);
-      return () => clearTimeout(timer);
-    }
-  }, [typed, done, auto, step, code]);
-
   async function copy() {
-    await navigator.clipboard.writeText(code);
+    await navigator.clipboard.writeText(steps[step]!.code);
     setCopied(true);
-    setAuto(false); // don't change the step right after copying
   }
 
   return (
-    <div className="min-w-0 rounded-2xl bg-paper p-5 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.6)] sm:p-6">
-      {/* one button per step, with a line that fills as you go */}
-      <div className="grid grid-cols-3 gap-2">
+    <div
+      ref={box}
+      className="min-w-0 rounded-2xl bg-paper p-4 shadow-[0_30px_60px_-24px_rgba(0,0,0,0.6)] sm:p-6">
+      <div className="grid grid-cols-3 gap-1.5">
         {steps.map((item, i) => (
           <button
             key={item.title}
             type="button"
             aria-pressed={i === step}
-            onClick={() => {
-              setAuto(false);
-              show(i);
-            }}
-            className={`cursor-pointer text-left text-sm font-medium transition-colors ${i === step ? "text-ink" : "text-mute hover:text-ink"}`}
+            onClick={() => show(i)}
+            className={`cursor-pointer text-left text-sm font-medium transition-colors duration-300 ${i === step ? "text-ink" : "text-mute hover:text-ink"}`}
           >
-            <span
-              className={`mb-3 block h-0.5 rounded-full transition-colors duration-500 ${i <= step ? "bg-sky" : "bg-[#262626]"}`}
-            />
+            <span className="mb-3 block h-0.5 overflow-hidden rounded-full bg-[#262626]">
+              {/* when the current line is full, go to the next step */}
+              {i <= step && (
+                <span
+                  onAnimationEnd={() => show((step + 1) % steps.length)}
+                  className={`block h-full origin-left bg-sky ${i === step ? (seen ? "motion-safe:animate-step" : "motion-safe:scale-x-0") : ""}`}
+                />
+              )}
+            </span>
             {item.title}
           </button>
         ))}
       </div>
 
-      <p className="mt-6 font-display text-[clamp(22px,2.6vw,30px)] leading-tight">
-        {say}
-      </p>
+      {/* all three sit in the same spot, so the height never jumps */}
+      <div className="mt-6 grid">
+        {steps.map((item, i) => (
+          <div
+            key={item.title}
+            aria-hidden={i !== step}
+            className={`col-start-1 row-start-1 min-w-0 transition-[opacity,translate,visibility] duration-500 ease-out motion-reduce:transition-none ${i === step ? "visible translate-y-0 opacity-100" : "invisible translate-y-2 opacity-0"}`}
+          >
+            <p className="font-display text-[clamp(22px,2.6vw,30px)] leading-tight">
+              {item.say}
+            </p>
+            <pre className="mt-4 text-[13px] leading-loose wrap-anywhere whitespace-pre-wrap text-sky">
+              <code>
+                {[...item.code].map((letter, n) => (
+                  <span
+                    key={n}
+                    className={
+                      seen && i === step
+                        ? "motion-safe:animate-type"
+                        : "motion-safe:opacity-0"
+                    }
+                    style={{ animationDelay: `${300 + n * 35}ms` }}
+                  >
+                    {letter}
+                  </span>
+                ))}
+              </code>
+            </pre>
+          </div>
+        ))}
+      </div>
 
-      {/* fixed height, so the page does not jump between steps */}
-      <pre className="mt-4 min-h-28 text-[13px] leading-loose wrap-anywhere whitespace-pre-wrap text-sky">
-        <code>
-          {code.slice(0, typed)}
-          <span className="animate-pulse text-ink">▍</span>
-        </code>
-      </pre>
-
-      <div className="mt-3 flex justify-end">
+      <div className="mt-5 flex justify-end">
         <button
           type="button"
           onClick={copy}
