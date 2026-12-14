@@ -4,6 +4,7 @@ import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/server";
 import { serveStdio } from "@modelcontextprotocol/server/stdio";
 import { z } from "zod";
+import { writeCard, type Stats } from "./card.ts";
 import { readConfig } from "./config.ts";
 import { getProjectDay, getRepoRoot, getUserName } from "./git.ts";
 import { writePreview } from "./preview.ts";
@@ -29,6 +30,12 @@ const input = z.object({
 const previewInput = z.object({
   x: z.string().optional().describe("The X post, exactly as written"),
   linkedin: z.string().optional().describe("The LinkedIn post, exactly as written"),
+  card: z
+    .array(z.string().max(60))
+    .min(1)
+    .max(4)
+    .optional()
+    .describe("Lines for a picture about changes that can't be screenshotted, such as backend work"),
   open: z.boolean().optional().describe("Open the page in the browser. Default true."),
 });
 const previewOutput = z.object({
@@ -37,6 +44,7 @@ const previewOutput = z.object({
 
 // the pictures of the last change, kept so a preview can show them later
 const picturesFile = (repoRoot: string) => path.join(repoRoot, ".shipshot", "pictures.json");
+const statsFile = (repoRoot: string) => path.join(repoRoot, ".shipshot", "stats.json");
 
 // what the tool gives back. The descriptions tell Claude what each part is.
 const output = z.object({
@@ -78,7 +86,7 @@ serveStdio(() => {
         return { content: [{ type: "text", text }], isError: true };
       }
 
-      const { files, routes, diff, images, problem } = await runShipshot();
+      const { files, routes, diff, stats, images, problem } = await runShipshot();
       // for example: the app is not running
       if (problem) {
         return { content: [{ type: "text", text: problem }], isError: true };
@@ -89,6 +97,8 @@ serveStdio(() => {
       if (images.length > 0 || routes.length === 0) {
         await writeFile(picturesFile(repoRoot), JSON.stringify(images));
       }
+
+      await writeFile(statsFile(repoRoot), JSON.stringify(stats));
 
       const result: z.infer<typeof output> = {
         instructions: writingRules(
@@ -119,7 +129,7 @@ serveStdio(() => {
       inputSchema: previewInput,
       outputSchema: previewOutput,
     },
-    async ({ x, linkedin, open }) => {
+    async ({ x, linkedin, card, open }) => {
       if (!x && !linkedin) {
         return { content: [{ type: "text", text: "Give the text of at least one post." }], isError: true };
       }
@@ -130,11 +140,21 @@ serveStdio(() => {
       // leave out any that have been deleted since
       const there = await readdir(path.join(repoRoot, ".shipshot", "shots")).catch(() => [] as string[]);
 
+      const pictures = saved.filter((f) => there.includes(path.basename(f)));
+      if (card) {
+        const stats: Stats = JSON.parse(
+          await readFile(statsFile(repoRoot), "utf-8").catch(() => '{"files":0,"added":0,"removed":0}'),
+        );
+        const name = config.name ?? path.basename(repoRoot);
+        const title = `day ${await getProjectDay(config.startDate)} of building ${name}`;
+        pictures.push(await writeCard(repoRoot, title, card.map(removeSecrets), stats));
+      }
+
       const file = await writePreview(repoRoot, {
         author: config.author ?? (await getUserName()),
         x: x && removeSecrets(x),
         linkedin: linkedin && removeSecrets(linkedin),
-        pictures: saved.filter((f) => there.includes(path.basename(f))),
+        pictures,
       });
       if (open !== false) openInBrowser(file);
 

@@ -17,6 +17,10 @@ export async function runShipshot() {
   const diff = removeSecrets(fullDiff).slice(0, 20000);
   console.log("Changed files:", files);
 
+  // how much changed, for the card
+  const count = (start: RegExp) => fullDiff.split("\n").filter((line) => start.test(line)).length;
+  const stats = { files: files.filter((f) => f !== ".gitignore").length, added: count(/^\+(?!\+\+ )/), removed: count(/^-(?!-- )/) };
+
   const manualRoutes = await readManualRoutes(repoRoot);
 
   // Backend-only changes look the same, so the app isn't needed for them.
@@ -41,7 +45,7 @@ export async function runShipshot() {
       const problem = `Your app is not running at ${baseUrl}. Start it, or change "baseUrl" in .shipshot.json, then run again.`;
       console.log(problem);
       // stop without saving, so these changes are still there next time
-      return { files, routes, diff, images: [], problem };
+      return { files, routes, diff, stats, images: [], problem };
     }
 
     images = await captureScreens(repoRoot, baseUrl, routes, motionChange(fullDiff));
@@ -50,5 +54,5 @@ export async function runShipshot() {
   // Remember this run, so the next one starts from here.
   await saveState(repoRoot, await getCurrentCommit());
 
-  return { files, routes, diff, images };
+  return { files, routes, diff, stats, images };
 }

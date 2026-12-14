@@ -6,7 +6,7 @@ import { chromium, type Page } from "playwright";
 import { PNG } from "pngjs";
 import sharp from "sharp";
 import { startOldSite } from "./before.ts";
-import { findSpots, saveChangeImages } from "./compose.ts";
+import { findBlock, findSpots, saveChangeImages, type Block } from "./compose.ts";
 import { recordGif } from "./record.ts";
 
 function isSame(oldShot: Buffer, newShot: Buffer) {
@@ -40,6 +40,21 @@ async function photograph(page: Page, url: string) {
     animations: "disabled", // moving gradients would look like a change
   });
 }
+
+// Where the cards and sections of the page are: things that look like a box.
+const findBoxes = `Array.from(document.querySelectorAll("body *"))
+  .filter((el) => {
+    const style = getComputedStyle(el);
+    return /^(SECTION|ARTICLE|FOOTER|HEADER|NAV|ASIDE|FORM|TABLE)$/.test(el.tagName)
+      || style.backgroundColor !== "rgba(0, 0, 0, 0)"
+      || style.backgroundImage !== "none"
+      || parseFloat(style.borderTopWidth) > 0;
+  })
+  .map((el) => {
+    const r = el.getBoundingClientRect();
+    return { left: Math.round(r.left), top: Math.round(r.top + scrollY), width: Math.round(r.width), height: Math.round(r.height) };
+  })
+  .filter((b) => b.left >= 0 && b.width >= 600 && b.height >= 60 && b.height <= 1100)`;
 
 export async function captureScreens(
   repoRoot: string,
@@ -81,6 +96,7 @@ export async function captureScreens(
     const last = path.join(pages, name + ".png");
 
     const shot = await photograph(page, baseUrl + route);
+    const blocks = (await page.evaluate(findBoxes)) as Block[];
 
     const url = baseUrl + route;
     const motionFile = path.join(pages, name + ".motion");
@@ -117,7 +133,9 @@ export async function captureScreens(
     const size = (s: (typeof spots)[number]) =>
       Math.max(s.newEnd - s.newTop, s.oldEnd - s.oldTop);
     const biggest = [...spots].sort((a, b) => size(b) - size(a)).slice(0, 1);
-    saved.push(...(await saveChangeImages(oldShot, shot, folder, name, biggest)));
+    // cut at the edges of the changed card if there is one
+    const card = looksSame ? null : findBlock(oldShot, shot, blocks);
+    saved.push(...(await saveChangeImages(oldShot, shot, folder, name, card ? [card] : biggest)));
     // every line of every spot, so the GIF knows where to slow down
     const changed = spots.flatMap((spot) =>
       Array.from(

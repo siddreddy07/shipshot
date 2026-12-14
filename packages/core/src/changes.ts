@@ -18,7 +18,8 @@ async function getBaseCommit(): Promise<string | null> {
     .then(() => true)
     .catch(() => false);
 
-  return hasPreviousCommit ? "HEAD~1" : null;
+  // with only one commit, compare with it: that shows the uncommitted work
+  return hasPreviousCommit ? "HEAD~1" : "HEAD";
 }
 
 export async function getChangesSince(): Promise<string[]> {

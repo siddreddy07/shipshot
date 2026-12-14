@@ -24,9 +24,10 @@ export async function writePreview(repoRoot: string, preview: Preview) {
     ["After", find(/-after(-\d+)?\.png$/)],
     ["Compare", find(/-compare(-\d+)?\.png$/)],
     ["GIF", find(/\.gif$/)],
+    ["Card", find(/card\.png$/)], // for changes with nothing to screenshot
   ];
   // "After" is picked first. If there is none, the next one that has pictures.
-  const first = [1, 2, 0, 3].find((i) => sets[i]![1].length > 0) ?? -1;
+  const first = [1, 2, 0, 3, 4].find((i) => sets[i]![1].length > 0) ?? -1;
 
   const media = sets
     .map(([, files], i) => {
