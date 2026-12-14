@@ -71,7 +71,8 @@ export async function saveChangeImages(
   folder: string,
   name: string,
   spots: Spot[],
-) {
+): Promise<string[]> {
+  const saved: string[] = [];
   // remove the last run's images, so none are left over
   const ours = new RegExp(`^${name}-(before|after|compare)(-\\d+)?\\.png$`);
   for (const file of await readdir(folder)) {
@@ -87,9 +88,12 @@ export async function saveChangeImages(
     for (const [kind, part] of [["before", left], ["after", right]] as const) {
       await writeFile(file(kind), part.image);
       console.log("Saved", file(kind));
+      saved.push(file(kind));
     }
     await makeCompare(left, right, file("compare"));
+    saved.push(file("compare"));
   }
+  return saved;
 }
 
 // Put "before" on the left and "after" on the right, in one image.

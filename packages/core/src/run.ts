@@ -1,18 +1,22 @@
 import { captureScreens } from "./capture.ts";
 import { getChangesSince, getDiff } from "./changes.ts";
-import { getBaseUrl, isRunning } from "./config.ts";
+import { getBaseUrl, isRunning, setUp } from "./config.ts";
 import { getCurrentCommit, getRepoRoot } from "./git.ts";
 import { motionChange } from "./motion.ts";
 import { fileToRoute, isFrontend, readManualRoutes } from "./routes.ts";
+import { removeSecrets } from "./safety.ts";
 import { saveState } from "./state.ts";
 
 export async function runShipshot() {
+  const repoRoot = await getRepoRoot();
+  await setUp(repoRoot); // before listing files, so ours are already ignored
+
   const files = await getChangesSince();
   const fullDiff = await getDiff(); // must be before saveState
-  const diff = fullDiff.slice(0, 20000); // keep it small enough for Claude
+  // secrets out first, then cut it small enough for Claude
+  const diff = removeSecrets(fullDiff).slice(0, 20000);
   console.log("Changed files:", files);
 
-  const repoRoot = await getRepoRoot();
   const manualRoutes = await readManualRoutes(repoRoot);
 
   // Backend-only changes look the same, so the app isn't needed for them.
@@ -27,6 +31,7 @@ export async function runShipshot() {
   }
   console.log("Pages:", routes);
 
+  let images: string[] = [];
   if (routes.length > 0) {
     const baseUrl = await getBaseUrl(repoRoot);
 
@@ -34,14 +39,14 @@ export async function runShipshot() {
       const problem = `Your app is not running at ${baseUrl}. Start it, or change "baseUrl" in .shipshot.json, then run again.`;
       console.log(problem);
       // stop without saving, so these changes are still there next time
-      return { files, routes, diff, problem };
+      return { files, routes, diff, images: [], problem };
     }
 
-    await captureScreens(repoRoot, baseUrl, routes, motionChange(fullDiff));
+    images = await captureScreens(repoRoot, baseUrl, routes, motionChange(fullDiff));
   }
 
   // Remember this run, so the next one starts from here.
   await saveState(repoRoot, await getCurrentCommit());
 
-  return { files, routes, diff };
+  return { files, routes, diff, images };
 }

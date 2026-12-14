@@ -35,7 +35,8 @@ export async function captureScreens(
   baseUrl: string,
   routes: string[],
   motion: string, // fingerprint of edited animation code, "" if none
-) {
+): Promise<string[]> {
+  const saved: string[] = []; // the pictures made by this run
   const folder = path.join(repoRoot, ".shipshot", "shots");
   await mkdir(folder, { recursive: true });
   // the last full picture of each page, only used to compare with next time
@@ -97,14 +98,17 @@ export async function captureScreens(
     if (looksSame) console.log("Looks the same, but animation code changed:", route);
 
     const spots = looksSame ? [] : findSpots(oldShot, shot);
-    await saveChangeImages(oldShot, shot, folder, name, spots);
+    saved.push(...(await saveChangeImages(oldShot, shot, folder, name, spots)));
     await writeFile(last, shot);
 
     // the last recording becomes "before", so old and new movement can be compared
     const beforeGif = path.join(folder, name + "-before.gif");
     const afterGif = path.join(folder, name + "-after.gif");
     await rm(beforeGif, { force: true });
-    if (existsSync(lastGif)) await copyFile(lastGif, beforeGif);
+    if (existsSync(lastGif)) {
+      await copyFile(lastGif, beforeGif);
+      saved.push(beforeGif);
+    }
 
     // every line of every spot, so the GIF knows where to slow down
     const changed = spots.flatMap((spot) =>
@@ -114,9 +118,11 @@ export async function captureScreens(
       ),
     );
     await recordGif(browser, url, afterGif, changed);
+    saved.push(afterGif);
     await copyFile(afterGif, lastGif);
     await writeFile(motionFile, motion);
   }
 
   await browser.close();
+  return saved;
 }

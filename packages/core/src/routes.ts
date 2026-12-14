@@ -1,12 +1,8 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { readConfig } from "./config.ts";
 
 // Pages listed by the user in .shipshot.json, or null if there is no list.
 export async function readManualRoutes(repoRoot: string): Promise<string[] | null> {
-  const file = path.join(repoRoot, ".shipshot.json");
-  const content = await readFile(file, "utf-8").catch(() => null); // no file
-
-  return content ? (JSON.parse(content).routes ?? null) : null;
+  return (await readConfig(repoRoot)).routes ?? null;
 }
 
 // Can this file change how a page looks? Backend files can't.
