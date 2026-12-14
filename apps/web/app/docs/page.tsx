@@ -130,7 +130,7 @@ export default function Docs() {
             <Code>use shipshot and write my post</Code>
             <p className={text}>
               Secrets are hidden and nothing is posted for you. Check the pictures before you share
-              them. shipshot counts its users with a random ID only; set{" "}
+              them. shipshot counts its users by random ID and IP address only; set{" "}
               <code className={word}>SHIPSHOT_TELEMETRY=0</code> to turn that off.
             </p>
           </section>

@@ -38,5 +38,5 @@ ${settingsBlock}
 4. Check that shipshot is listed and connected. On Windows, if it does not start, use the command "cmd /c ${run}" instead.
 5. Tell me to restart you. After that I start my app and ask: use shipshot and write my post
 
-Do not change any code in my project. shipshot counts its users with a random ID and sends nothing about my project or posts; setting SHIPSHOT_TELEMETRY=0 turns that off.
+Do not change any code in my project. shipshot counts its users by random ID and IP address and sends nothing about my project or posts; setting SHIPSHOT_TELEMETRY=0 turns that off.
 `;

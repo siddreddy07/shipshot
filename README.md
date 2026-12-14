@@ -129,7 +129,8 @@ emails in your changes are hidden. Still look at the pictures before posting: wh
 screen is in them.
 
 shipshot counts how many people use it. It sends a random ID made on your computer, the version
-and your system (such as `win32`), and nothing about your project or posts. Turn it off with the
+and your system (such as `win32`), and nothing about your project or posts. Like any request on the internet it arrives from your
+IP address, which is used to count each person once. Turn it off with the
 environment variable `SHIPSHOT_TELEMETRY=0` (`DO_NOT_TRACK=1` works too).
 
 ## If something is off
