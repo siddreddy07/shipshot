@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pixelmatch from "pixelmatch";
 import { chromium, type Page } from "playwright";
@@ -34,6 +34,7 @@ export async function captureScreens(
   repoRoot: string,
   baseUrl: string,
   routes: string[],
+  motion: string, // fingerprint of edited animation code, "" if none
 ) {
   const folder = path.join(repoRoot, ".shipshot", "shots");
   await mkdir(folder, { recursive: true });
@@ -72,22 +73,38 @@ export async function captureScreens(
       animations: "disabled", // moving gradients would look like a change
     });
 
-    // a first run has nothing to compare with
+    const url = baseUrl + route;
+    const lastGif = path.join(pages, name + ".gif");
+    const motionFile = path.join(pages, name + ".motion");
+    const oldMotion = await readFile(motionFile, "utf-8").catch(() => "");
+
+    // a first run has nothing to compare with, it only remembers the page
     if (!existsSync(last)) {
       await writeFile(last, shot);
+      await recordGif(browser, url, lastGif, []);
+      await writeFile(motionFile, motion);
       console.log("First picture taken, changes show from the next run:", route);
       continue;
     }
 
     const oldShot = await readFile(last);
-    if (isSame(oldShot, shot)) {
+    const looksSame = isSame(oldShot, shot);
+    const newMotion = motion !== "" && motion !== oldMotion;
+    if (looksSame && !newMotion) {
       console.log("No change:", route);
       continue; // go to the next page
     }
+    if (looksSame) console.log("Looks the same, but animation code changed:", route);
 
-    const spots = findSpots(oldShot, shot);
+    const spots = looksSame ? [] : findSpots(oldShot, shot);
     await saveChangeImages(oldShot, shot, folder, name, spots);
     await writeFile(last, shot);
+
+    // the last recording becomes "before", so old and new movement can be compared
+    const beforeGif = path.join(folder, name + "-before.gif");
+    const afterGif = path.join(folder, name + "-after.gif");
+    await rm(beforeGif, { force: true });
+    if (existsSync(lastGif)) await copyFile(lastGif, beforeGif);
 
     // every line of every spot, so the GIF knows where to slow down
     const changed = spots.flatMap((spot) =>
@@ -96,8 +113,9 @@ export async function captureScreens(
         (_, i) => spot.newTop + i,
       ),
     );
-    const gif = path.join(folder, name + ".gif");
-    await recordGif(browser, baseUrl + route, gif, changed);
+    await recordGif(browser, url, afterGif, changed);
+    await copyFile(afterGif, lastGif);
+    await writeFile(motionFile, motion);
   }
 
   await browser.close();

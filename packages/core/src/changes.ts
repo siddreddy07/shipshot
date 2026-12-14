@@ -47,5 +47,5 @@ export async function getDiff(): Promise<string> {
 
   // the lock file is long and says nothing useful, so leave it out
   const diff = await git.diff([baseCommit, "--", ".", ":!pnpm-lock.yaml"]);
-  return diff.slice(0, 20000); // keep it small enough for Claude
+  return diff;
 }

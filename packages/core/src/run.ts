@@ -2,12 +2,14 @@ import { captureScreens } from "./capture.ts";
 import { getChangesSince, getDiff } from "./changes.ts";
 import { getBaseUrl, isRunning } from "./config.ts";
 import { getCurrentCommit, getRepoRoot } from "./git.ts";
+import { motionChange } from "./motion.ts";
 import { fileToRoute, isFrontend, readManualRoutes } from "./routes.ts";
 import { saveState } from "./state.ts";
 
 export async function runShipshot() {
   const files = await getChangesSince();
-  const diff = await getDiff(); // must be before saveState
+  const fullDiff = await getDiff(); // must be before saveState
+  const diff = fullDiff.slice(0, 20000); // keep it small enough for Claude
   console.log("Changed files:", files);
 
   const repoRoot = await getRepoRoot();
@@ -35,7 +37,7 @@ export async function runShipshot() {
       return { files, routes, diff, problem };
     }
 
-    await captureScreens(repoRoot, baseUrl, routes);
+    await captureScreens(repoRoot, baseUrl, routes, motionChange(fullDiff));
   }
 
   // Remember this run, so the next one starts from here.

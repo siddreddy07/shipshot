@@ -26,8 +26,12 @@ export async function recordGif(
   const start = Date.now();
   const page = await context.newPage();
   await page.goto(url);
-  // the video starts with a blank screen while the page loads, so we skip it
-  const skip = (Date.now() - start) / 1000;
+  // The video starts blank. Cut up to the moment something is first drawn, not
+  // until loading ends, so the start of an opening animation is kept.
+  const drawn = (await page.evaluate(
+    "performance.timeOrigin + (performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? 0)",
+  )) as number;
+  const skip = Math.max(0, drawn - start) / 1000;
 
   await page.waitForTimeout(2500); // let the opening animation play
 
