@@ -1,159 +1,96 @@
-# Turborepo starter
+# shipshot
 
-This Turborepo starter is maintained by the Turborepo core team.
+**Shipped something? Post about it.**
 
-## Using this example
+shipshot is an MCP server for your coding agent. Ask it for your post, and it looks at what you
+changed, takes before and after pictures of your running app, and lets your agent write the post for
+X, LinkedIn or both. You check it, copy it and post it yourself.
 
-Run the following command:
-
-```sh
-npx create-turbo@latest
+```
+you       use shipshot and write my post
+shipshot  reads what changed since the last run
+shipshot  takes pictures of your running app
+agent     writes it in your style
+shipshot  opens a preview page with copy buttons
 ```
 
-## What's inside?
+## What you get
 
-This Turborepo includes the following packages/apps:
+- **Before, After and Compare** images, cut to the card or section that changed
+- **A GIF** of the page scrolling, slower at the change
+- **A change card** for backend work, with a few plain lines and how much changed
+- **A post** in one of five styles
+- **A preview page** that shows how it looks, with copy buttons
 
-### Apps and Packages
+Nothing is posted for you, and no extra API key is needed.
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+## Set it up
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+You need Node 24 or newer, pnpm, git and a coding agent that supports MCP.
 
 ```sh
-cd my-turborepo
-turbo build
+git clone https://github.com/siddreddy07/shipshot
+cd shipshot
+pnpm install
+pnpm --filter shipshot exec playwright install chromium
 ```
 
-Without global `turbo`, use your package manager:
+Then connect your agent. Replace `/path/to/shipshot` with the folder you just cloned.
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
-```
+| Agent | Command |
+| --- | --- |
+| Claude Code | `claude mcp add -s user shipshot -- node /path/to/shipshot/packages/core/src/mcp.ts` |
+| Codex | `codex mcp add shipshot -- node /path/to/shipshot/packages/core/src/mcp.ts` |
+| Kimi Code | `kimi mcp add --transport stdio shipshot -- node /path/to/shipshot/packages/core/src/mcp.ts` |
+| OpenCode | `opencode mcp add shipshot --global -- node /path/to/shipshot/packages/core/src/mcp.ts` |
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+shipshot has been tested with Claude Code. The other commands come from each tool's docs. Codex
+stops a tool after 60 seconds, so add `tool_timeout_sec = 300` under `[mcp_servers.shipshot]` in
+`~/.codex/config.toml`.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+## Use it
 
-```sh
-turbo build --filter=docs
-```
+1. Start your app.
+2. Open your agent in your app's folder.
+3. Change something, then ask: `use shipshot and write my post`
 
-Without global `turbo`:
+The first run adds `.shipshot/` and `.shipshot.json` to your `.gitignore`. Pictures are saved in
+`.shipshot/shots`.
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+## Settings
 
-### Develop
+`.shipshot.json` is created in your project on the first run.
 
-To develop all apps and packages, run the following command:
+| Setting | What it does |
+| --- | --- |
+| `baseUrl` | Where your app runs. Starts as `http://localhost:3000`. |
+| `routes` | Pages to photograph, like `["/", "/blog"]`. Optional. |
+| `postStyle` | `day`, `wonder`, `story`, `before-after` or `list`. |
+| `platform` | `x`, `linkedin` or `both`. |
+| `author` | Your name on the preview. Your git name if left out. |
+| `name` | Project name in the post. The folder name if left out. |
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## Privacy
 
-```sh
-cd my-turborepo
-turbo dev
-```
+Private files such as `.env` are left out of what your agent reads, and keys, tokens, passwords and
+emails in your changes are hidden. Still look at the pictures before posting: whatever is on your
+screen is in them.
 
-Without global `turbo`, use your package manager:
+## Limits
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
+- Pictures are taken at desktop width (1280px), so a phone-only change can be missed.
+- Hovering and clicking are not recorded.
+- Making a "before" picture from git works with Next.js and Vite.
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+## In this repo
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+| Folder | What it is |
+| --- | --- |
+| [`packages/core`](packages/core) | shipshot itself: the MCP server and everything it does |
+| [`apps/web`](apps/web) | the website and docs |
 
-```sh
-turbo dev --filter=web
-```
+shipshot is still being built.
 
-Without global `turbo`:
+Made by [Siddharth Reddy](https://siddharth-reddy.cv).
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+[MIT license](LICENSE)
