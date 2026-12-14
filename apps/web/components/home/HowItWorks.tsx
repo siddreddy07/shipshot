@@ -80,7 +80,7 @@ export function HowItWorks() {
         <article className={card}>
           <h3 className={`${cardTitle} max-lg:hidden`}>Post it.</h3>
           <p className={`${cardText} mb-4`}>
-            Claude writes it in the style you pick. You see it on a preview page,
+            Your agent writes it in the style you pick. You see it on a preview page,
             copy it and post it yourself.
           </p>
           <Posts />

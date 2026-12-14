@@ -7,6 +7,7 @@ import { Slider } from "@/components/docs/Slider";
 import { Story } from "@/components/docs/Story";
 import { Styles } from "@/components/docs/Styles";
 import { Footer } from "@/components/home/Footer";
+import { CopyPrompt } from "@/components/home/CopyPrompt";
 import { Header } from "@/components/home/Header";
 import { Reveal } from "@/components/home/Reveal";
 import { button, github, wrap } from "@/components/home/shared";
@@ -19,8 +20,10 @@ import {
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export const metadata: Metadata = {
-  title: "How to use shipshot",
-  description: "Set it up once, then ask your coding agent for your post.",
+  title: "How to install and use shipshot",
+  description:
+    "Set up the shipshot MCP server in Claude Code, Codex, OpenCode, Kimi Code or Cursor, then ask for your post.",
+  alternates: { canonical: "/docs" },
 };
 
 export const revalidate = 86400; // seconds, for the year in the footer
@@ -35,11 +38,6 @@ const sections = [
   { id: "help", label: "If something is off" },
 ];
 
-const get = `git clone https://github.com/siddreddy07/shipshot
-cd shipshot
-pnpm install
-pnpm --filter shipshot exec playwright install chromium`;
-
 const pictures = [
   ["Before, After", "The changed part, old and new."],
   ["Compare", "Both side by side in one image."],
@@ -48,7 +46,7 @@ const pictures = [
 ];
 
 const settings = [
-  ["baseUrl", "Where your app runs. Starts as http://localhost:3000."],
+  ["baseUrl", "Where your app runs. The default is http://localhost:3000."],
   ["routes", 'Pages to photograph, like ["/", "/blog"]. Optional.'],
   ["postStyle", "day, wonder, story, before-after or list."],
   ["platform", "x, linkedin or both."],
@@ -57,6 +55,7 @@ const settings = [
 ];
 
 const help = [
+  ["The first run is slow", "shipshot downloads its browser the first time. Later runs skip that."],
   ["It says my app is not running", "Start your app first. If it isn’t on port 3000, change baseUrl in .shipshot.json."],
   ["I got no pictures", "Either no frontend file changed, or there was nothing to compare with. Backend work gets a change card instead."],
   ["It missed a page", "Add the page to routes in .shipshot.json, for example [\"/\", \"/pricing\"]. A changed component alone falls back to /."],
@@ -115,22 +114,24 @@ export default function Docs() {
 
           <section id="install" className={section}>
             <h2 className={title}>Install</h2>
-            <p className={text}>You need Node 24 or newer, pnpm, git and a coding agent. Get shipshot once:</p>
-            <Code>{get}</Code>
+            <p className={text}>You need Node 24 or newer, git and a coding agent. There is nothing to clone.</p>
+            <p className={text}>The quickest way: copy this prompt and paste it into your agent.</p>
+            <CopyPrompt />
             <p className={text}>
-              Connect your agent with the full path to that folder, then start it from your
-              app&rsquo;s folder.
+              To do it yourself, run the line for your agent, then restart it in your app&rsquo;s
+              folder.
             </p>
             <Agents />
           </section>
 
           <section id="first" className={section}>
             <h2 className={title}>Your first post</h2>
-            <p className={text}>Start your app, change something, then ask:</p>
+            <p className={text}>Start your app, open your agent in your app&rsquo;s folder, change something, then ask:</p>
             <Code>use shipshot and write my post</Code>
             <p className={text}>
               Secrets are hidden and nothing is posted for you. Check the pictures before you share
-              them.
+              them. shipshot counts its users with a random ID only; set{" "}
+              <code className={word}>SHIPSHOT_TELEMETRY=0</code> to turn that off.
             </p>
           </section>
 
@@ -200,7 +201,7 @@ export default function Docs() {
           Go build something.
         </h2>
         <a className={`${button} mt-7 bg-paper text-ink`} href={github}>
-          Get it on GitHub
+          See the code on GitHub
         </a>
       </div>
       <Footer />

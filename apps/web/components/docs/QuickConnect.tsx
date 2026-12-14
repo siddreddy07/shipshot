@@ -2,14 +2,13 @@
 
 import Image from "next/image";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { commands } from "@/lib/install";
 import { Code } from "./Code";
 
-const server = "/path/to/shipshot/packages/core/src/mcp.ts";
-
 const agents = [
-  ["Claude Code", "claude", `claude mcp add -s user shipshot -- node ${server}`],
-  ["Codex", "codex", `codex mcp add shipshot -- node ${server}`],
-  ["OpenCode", "opencode", `opencode mcp add shipshot --global -- node ${server}`],
+  ["Claude Code", "claude", commands.claude],
+  ["Codex", "codex", commands.codex],
+  ["OpenCode", "opencode", commands.opencode],
 ];
 
 const pill =
@@ -48,9 +47,9 @@ export function QuickConnect() {
       ))}
 
       <p className="text-center text-xs text-mute">
-        Clone shipshot first, and put its folder in place of /path/to/shipshot.{" "}
+        Needs Node 24 or newer.{" "}
         <a href="#install" className="underline underline-offset-4 hover:text-ink">
-          How
+          Or copy a prompt that does it for you
         </a>
       </p>
     </Tabs>

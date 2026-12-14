@@ -31,7 +31,7 @@ export function Hero() {
 
   return (
     <div className={`${wrap} pt-28 text-center lg:pt-36`}>
-      <h1 className="font-display text-[clamp(58px,12.5vw,172px)] leading-[0.88] tracking-tight">
+      <h1 className="font-display text-[clamp(44px,12.5vw,172px)] leading-[0.88] tracking-tight">
         <span className={`block ${enter}`}>Ask once.</span>
         <span
           className={`block bg-linear-to-b from-light to-blue bg-clip-text pb-[0.1em] text-transparent ${enter}`}
@@ -44,7 +44,7 @@ export function Hero() {
         className={`mx-auto mt-4 max-w-[46ch] text-base leading-relaxed text-mute lg:text-lg ${enter}`}
         style={{ animationDelay: "260ms" }}
       >
-        Your coding agent takes the pictures and writes the post.
+        shipshot takes the pictures of what you changed, and your coding agent writes the post.
       </p>
 
       <div className={enter} style={{ animationDelay: "320ms" }}>

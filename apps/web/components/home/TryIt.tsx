@@ -15,7 +15,7 @@ export function TryIt() {
           <Words text="Build something. Then show it off." />
         </h2>
         <a className={`${button} bg-paper text-ink`} href={github}>
-          Get it on GitHub
+          See the code on GitHub
         </a>
       </div>
       <div data-float className="mx-auto w-full max-w-[620px] min-w-0 lg:max-w-none">

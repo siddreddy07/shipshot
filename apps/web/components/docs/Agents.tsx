@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { commands, run, settingsBlock } from "@/lib/install";
 import { Code } from "./Code";
-
-const server = "/path/to/shipshot/packages/core/src/mcp.ts";
 
 // How to connect shipshot to each coding agent.
 const agents = [
@@ -12,44 +11,36 @@ const agents = [
     name: "Claude Code",
     logo: "/logos/claude.svg",
     code: `# for all your projects
-claude mcp add -s user shipshot -- node ${server}
+${commands.claude}
 
 # or only the project you are in
-claude mcp add shipshot -- node ${server}`,
+claude mcp add shipshot -- ${run}`,
     check: "Type /mcp inside Claude Code. shipshot is tested with this one.",
   },
   {
     name: "Codex",
     logo: "/logos/codex.svg",
-    code: `codex mcp add shipshot -- node ${server}`,
+    code: commands.codex,
     more: `# ~/.codex/config.toml, under [mcp_servers.shipshot]
+startup_timeout_sec = 60
 tool_timeout_sec = 300`,
-    check: "Type /mcp inside Codex. Add the longer timeout: taking pictures can pass the usual 60 seconds.",
+    check: "Type /mcp inside Codex. Add the longer timeouts: the first start and taking pictures can be slow.",
   },
   {
     name: "Kimi Code",
     logo: "/logos/kimi.svg",
-    code: `kimi mcp add --transport stdio shipshot -- node ${server}`,
+    code: commands.kimi,
     check: "Run kimi mcp test shipshot, or type /mcp inside Kimi.",
   },
   {
     name: "OpenCode",
     logo: "/logos/opencode.svg",
-    code: `opencode mcp add shipshot -- node ${server}
-
-# for all your projects, add --global before the --`,
+    code: commands.opencode,
     check: "Run opencode mcp list, or type /mcps inside OpenCode.",
   },
   {
     name: "Others",
-    code: `{
-  "mcpServers": {
-    "shipshot": {
-      "command": "node",
-      "args": ["${server}"]
-    }
-  }
-}`,
+    code: settingsBlock,
     check: "Most apps that support MCP, such as Cursor, take a block like this in their MCP settings.",
   },
 ];

@@ -1,22 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { commands, installPrompt } from "@/lib/install";
 
 const steps = [
   {
-    title: "Get it",
-    say: "Copy shipshot to your computer.",
-    code: "git clone https://github.com/siddreddy07/shipshot\ncd shipshot\npnpm install",
+    title: "Copy",
+    say: "Copy the setup prompt.",
+    code: "Install shipshot for me. It is a free MCP server that takes before and after pictures of what I changed…",
+    copy: installPrompt,
   },
   {
-    title: "Connect it",
-    say: "Only once. Use your own folder path.",
-    code: "pnpm --filter shipshot exec playwright install chromium\nclaude mcp add -s user shipshot -- node path/to/shipshot/packages/core/src/mcp.ts",
+    title: "Paste",
+    say: "Paste it into your coding agent. It does the rest.",
+    code: "npx -y -p shipshot@latest …\n" + commands.claude,
+    copy: installPrompt,
   },
   {
     title: "Ask",
-    say: "Start your app, then ask for your post.",
+    say: "Restart your agent, start your app and ask.",
     code: "use shipshot and write my post",
+    copy: "use shipshot and write my post",
   },
 ];
 
@@ -43,7 +47,7 @@ export function Setup() {
   }
 
   async function copy() {
-    await navigator.clipboard.writeText(steps[step]!.code);
+    await navigator.clipboard.writeText(steps[step]!.copy);
     setCopied(true);
   }
 
@@ -112,7 +116,7 @@ export function Setup() {
           onClick={copy}
           className="cursor-pointer rounded-full bg-[#1e1e1e] px-4 py-2 text-sm transition-transform active:scale-95"
         >
-          {copied ? "Copied ✓" : "Copy"}
+          {copied ? "Copied ✓" : step === 2 ? "Copy" : "Copy prompt"}
         </button>
       </div>
     </div>

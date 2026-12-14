@@ -26,27 +26,26 @@ Nothing is posted for you, and no extra API key is needed.
 
 ## Set it up
 
-You need Node 24 or newer, pnpm, git and a coding agent that supports MCP.
+You need Node 24 or newer, git and a coding agent that supports MCP. There is nothing to clone.
 
-```sh
-git clone https://github.com/siddreddy07/shipshot
-cd shipshot
-pnpm install
-pnpm --filter shipshot exec playwright install chromium
+Paste this into your coding agent:
+
+```
+Install the shipshot MCP server for me. It runs with: npx -y shipshot@latest
 ```
 
-Then connect your agent. Replace `/path/to/shipshot` with the folder you just cloned.
+Or add it yourself:
 
 | Agent | Command |
 | --- | --- |
-| Claude Code | `claude mcp add -s user shipshot -- node /path/to/shipshot/packages/core/src/mcp.ts` |
-| Codex | `codex mcp add shipshot -- node /path/to/shipshot/packages/core/src/mcp.ts` |
-| Kimi Code | `kimi mcp add --transport stdio shipshot -- node /path/to/shipshot/packages/core/src/mcp.ts` |
-| OpenCode | `opencode mcp add shipshot --global -- node /path/to/shipshot/packages/core/src/mcp.ts` |
+| Claude Code | `claude mcp add -s user shipshot -- npx -y shipshot@latest` |
+| Codex | `codex mcp add shipshot -- npx -y shipshot@latest` |
+| Kimi Code | `kimi mcp add --transport stdio shipshot -- npx -y shipshot@latest` |
+| OpenCode | `opencode mcp add shipshot --global -- npx -y shipshot@latest` |
 
-shipshot has been tested with Claude Code. The other commands come from each tool's docs. Codex
-stops a tool after 60 seconds, so add `tool_timeout_sec = 300` under `[mcp_servers.shipshot]` in
-`~/.codex/config.toml`.
+shipshot has been tested with Claude Code. The other commands come from each tool's docs. For
+Codex, add `startup_timeout_sec = 60` and `tool_timeout_sec = 300` under `[mcp_servers.shipshot]`
+in `~/.codex/config.toml`.
 
 ## Use it
 
@@ -75,6 +74,10 @@ The first run adds `.shipshot/` and `.shipshot.json` to your `.gitignore`. Pictu
 Private files such as `.env` are left out of what your agent reads, and keys, tokens, passwords and
 emails in your changes are hidden. Still look at the pictures before posting: whatever is on your
 screen is in them.
+
+shipshot counts how many people use it. It sends a random ID made on your computer, the version
+and your system (such as `win32`), and nothing about your project or posts. Turn it off with the
+environment variable `SHIPSHOT_TELEMETRY=0` (`DO_NOT_TRACK=1` works too).
 
 ## Limits
 
