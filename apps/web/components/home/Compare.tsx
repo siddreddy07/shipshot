@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import after from "../public/after.png";
-import before from "../public/before.png";
+import after from "@/public/after.png";
+import before from "@/public/before.png";
 
 const shots = [
   { image: before, label: "Before" },

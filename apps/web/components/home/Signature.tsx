@@ -1,5 +1,5 @@
 import Image from "next/image";
-import portfolio from "./og.png";
+import portfolio from "@/app/og.png";
 
 // The name in the footer. On hover the letters jump up one by one and a
 // picture of the portfolio pops up above it.

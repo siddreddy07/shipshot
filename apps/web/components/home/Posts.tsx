@@ -1,7 +1,7 @@
 import Image from "next/image";
-import after from "../public/after.png";
-import avatar from "../public/avatar.png";
-import before from "../public/before.png";
+import after from "@/public/after.png";
+import avatar from "@/public/avatar.png";
+import before from "@/public/before.png";
 import { Tabs } from "./Tabs";
 
 const shots = [
