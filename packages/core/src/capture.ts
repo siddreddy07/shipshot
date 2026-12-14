@@ -17,17 +17,11 @@ function isSame(oldShot: Buffer, newShot: Buffer) {
   return pixelmatch(a.data, b.data, undefined, a.width, a.height) === 0;
 }
 
-// The app address: baseUrl from .shipshot.json, or localhost:3000.
-export async function readBaseUrl(repoRoot: string): Promise<string> {
-  const file = path.join(repoRoot, ".shipshot.json");
-  const content = await readFile(file, "utf-8").catch(() => null); // no file
-  const config = content ? JSON.parse(content) : {};
-
-  return config.baseUrl ?? "http://localhost:3000";
-}
-
-export async function captureScreens(repoRoot: string, routes: string[]) {
-  const baseUrl = await readBaseUrl(repoRoot);
+export async function captureScreens(
+  repoRoot: string,
+  baseUrl: string,
+  routes: string[],
+) {
   const folder = path.join(repoRoot, ".shipshot", "shots");
   await mkdir(folder, { recursive: true });
 

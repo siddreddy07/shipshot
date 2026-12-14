@@ -1,7 +1,8 @@
 import { captureScreens } from "./capture.ts";
 import { getChangesSince, getDiff } from "./changes.ts";
+import { getBaseUrl, isRunning } from "./config.ts";
 import { getCurrentCommit, getRepoRoot } from "./git.ts";
-import { fileToRoute, readManualRoutes } from "./routes.ts";
+import { fileToRoute, isFrontend, readManualRoutes } from "./routes.ts";
 import { saveState } from "./state.ts";
 
 export async function runShipshot() {
@@ -12,14 +13,29 @@ export async function runShipshot() {
   const repoRoot = await getRepoRoot();
   const manualRoutes = await readManualRoutes(repoRoot);
 
-  // The user's list wins; otherwise detect pages from the changed files.
-  const routes = manualRoutes ?? [
-    ...new Set(files.map(fileToRoute).filter((route) => route !== null)),
-  ];
+  // Backend-only changes look the same, so the app isn't needed for them.
+  let routes: string[] = [];
+  if (files.some(isFrontend)) {
+    // The user's list wins; otherwise detect pages from the changed files.
+    routes = manualRoutes ?? [
+      ...new Set(files.map(fileToRoute).filter((route) => route !== null)),
+    ];
+  } else {
+    console.log("No frontend changes, so no screenshots.");
+  }
   console.log("Pages:", routes);
 
   if (routes.length > 0) {
-    await captureScreens(repoRoot, routes);
+    const baseUrl = await getBaseUrl(repoRoot);
+
+    if (!(await isRunning(baseUrl))) {
+      const problem = `Your app is not running at ${baseUrl}. Start it, or change "baseUrl" in .shipshot.json, then run again.`;
+      console.log(problem);
+      // stop without saving, so these changes are still there next time
+      return { files, routes, diff, problem };
+    }
+
+    await captureScreens(repoRoot, baseUrl, routes);
   }
 
   // Remember this run, so the next one starts from here.

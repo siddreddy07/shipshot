@@ -9,6 +9,16 @@ export async function readManualRoutes(repoRoot: string): Promise<string[] | nul
   return content ? (JSON.parse(content).routes ?? null) : null;
 }
 
+// Can this file change how a page looks? Backend files can't.
+export function isFrontend(file: string): boolean {
+  if (/(^|\/)api\//.test(file)) return false;
+
+  return (
+    /\.(tsx|jsx|css|scss|sass|less|html|vue|svelte|astro)$/.test(file) ||
+    /(^|\/)public\//.test(file) // images and other files the site serves
+  );
+}
+
 export function fileToRoute(file: string): string | null {
   // app router: app/about/page.tsx    pages router: pages/about.tsx
   const match =
