@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css"; /* opening and closing for the shadcn parts */
 
 @custom-variant dark (&:is(.dark *));
 
@@ -78,6 +79,18 @@
     }
   }
 
+  /* a line reading a screenshot from top to bottom */
+  --animate-scan: scan 1.6s ease-in-out both;
+  @keyframes scan {
+    from {
+      top: 0;
+    }
+    to {
+      top: 100%;
+      opacity: 0;
+    }
+  }
+
   /* a panel fading in when its tab is picked */
   --animate-tab: tab-in 0.45s ease-out;
   @keyframes tab-in {
@@ -88,6 +101,14 @@
   }
 
   --color-paper: var(--paper);
+  /* the names shadcn components use, in our colours */
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --color-muted: #1a1a1a;
+  --color-muted-foreground: var(--mute);
+  --color-border: #262626;
+  --color-input: #333333;
+  --color-ring: var(--sky);
   --color-ink: var(--ink);
   --color-mute: var(--mute);
   --color-light: var(--light);
@@ -115,6 +136,11 @@
     background: var(--paper);
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
+  }
+
+  /* borders inside shadcn components */
+  [data-slot] {
+    border-color: var(--color-border);
   }
 
   a:focus-visible {
