@@ -24,3 +24,8 @@ export async function getProjectDay(startDate?: string): Promise<number> {
   const days = (Date.now() - new Date(first!).getTime()) / 86_400_000;
   return Number.isFinite(days) ? Math.max(1, Math.floor(days) + 1) : 1;
 }
+
+export async function getUserName(): Promise<string> {
+  const git = simpleGit(await getRepoRoot());
+  return (await git.raw(["config", "user.name"]).catch(() => "")).trim() || "You";
+}

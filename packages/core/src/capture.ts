@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pixelmatch from "pixelmatch";
 import { chromium, type Page } from "playwright";
@@ -75,14 +75,12 @@ export async function captureScreens(
     });
 
     const url = baseUrl + route;
-    const lastGif = path.join(pages, name + ".gif");
     const motionFile = path.join(pages, name + ".motion");
     const oldMotion = await readFile(motionFile, "utf-8").catch(() => "");
 
     // a first run has nothing to compare with, it only remembers the page
     if (!existsSync(last)) {
       await writeFile(last, shot);
-      await recordGif(browser, url, lastGif, []);
       await writeFile(motionFile, motion);
       console.log("First picture taken, changes show from the next run:", route);
       continue;
@@ -98,17 +96,12 @@ export async function captureScreens(
     if (looksSame) console.log("Looks the same, but animation code changed:", route);
 
     const spots = looksSame ? [] : findSpots(oldShot, shot);
-    saved.push(...(await saveChangeImages(oldShot, shot, folder, name, spots)));
+    // one set of pictures per page: the biggest change
+    const size = (s: (typeof spots)[number]) =>
+      Math.max(s.newEnd - s.newTop, s.oldEnd - s.oldTop);
+    const biggest = [...spots].sort((a, b) => size(b) - size(a)).slice(0, 1);
+    saved.push(...(await saveChangeImages(oldShot, shot, folder, name, biggest)));
     await writeFile(last, shot);
-
-    // the last recording becomes "before", so old and new movement can be compared
-    const beforeGif = path.join(folder, name + "-before.gif");
-    const afterGif = path.join(folder, name + "-after.gif");
-    await rm(beforeGif, { force: true });
-    if (existsSync(lastGif)) {
-      await copyFile(lastGif, beforeGif);
-      saved.push(beforeGif);
-    }
 
     // every line of every spot, so the GIF knows where to slow down
     const changed = spots.flatMap((spot) =>
@@ -117,9 +110,9 @@ export async function captureScreens(
         (_, i) => spot.newTop + i,
       ),
     );
-    await recordGif(browser, url, afterGif, changed);
-    saved.push(afterGif);
-    await copyFile(afterGif, lastGif);
+    const gif = path.join(folder, name + ".gif");
+    await recordGif(browser, url, gif, changed);
+    saved.push(gif);
     await writeFile(motionFile, motion);
   }
 

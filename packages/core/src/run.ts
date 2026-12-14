@@ -26,6 +26,8 @@ export async function runShipshot() {
     routes = manualRoutes ?? [
       ...new Set(files.map(fileToRoute).filter((route) => route !== null)),
     ];
+    // a component or style file doesn't say which page uses it: try the home page
+    if (routes.length === 0) routes = ["/"];
   } else {
     console.log("No frontend changes, so no screenshots.");
   }

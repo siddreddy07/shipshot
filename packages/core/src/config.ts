@@ -18,6 +18,8 @@ export async function writeConfig(repoRoot: string, config: object) {
   const _help = [
     "baseUrl: where your app runs (localhost or a live site)",
     "routes: pages to screenshot, like / or /blog (optional)",
+    "platform: x, linkedin or both",
+    "author: your name on the preview (optional, else your git name)",
     "postStyle: how your post is written. Use one of these:",
     ...Object.entries(styleHelp).map(([style, what]) => `  ${style}: ${what}`),
   ];
@@ -46,6 +48,7 @@ export async function setUp(repoRoot: string) {
     const config = {
       ...(process.stdin.isTTY ? {} : { baseUrl: DEFAULT_URL }),
       postStyle: "day",
+      platform: "both",
     };
     await writeConfig(repoRoot, config);
     console.log("Created .shipshot.json");
