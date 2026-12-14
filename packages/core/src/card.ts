@@ -1,6 +1,6 @@
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
-import { chromium } from "playwright";
+import { openBrowser } from "./browser.ts";
 
 // A picture for changes you can't screenshot, like backend work. It shows a few
 // plain lines and how much code changed, never the code or file names.
@@ -38,7 +38,7 @@ export async function writeCard(
 <ul>${lines.map((line) => `<li>${escape(line)}</li>`).join("")}</ul>
 <p>${stats.files} ${stats.files === 1 ? "file" : "files"} changed &nbsp; <b>+${stats.added}</b> <i>-${stats.removed}</i> lines</p>`;
 
-  const browser = await chromium.launch();
+  const browser = await openBrowser();
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 675 } });
     await page.setContent(html);

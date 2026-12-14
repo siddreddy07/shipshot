@@ -38,7 +38,7 @@ const sections = [
 const get = `git clone https://github.com/siddreddy07/shipshot
 cd shipshot
 pnpm install
-pnpm --filter @shipshot/core exec playwright install chromium`;
+pnpm --filter shipshot exec playwright install chromium`;
 
 const pictures = [
   ["Before, After", "The changed part, old and new."],

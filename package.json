@@ -1,5 +1,6 @@
 {
-  "name": "shipshot",
+  "name": "shipshot-repo",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "build": "turbo run build",

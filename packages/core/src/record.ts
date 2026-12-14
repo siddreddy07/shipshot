@@ -1,10 +1,21 @@
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
+import { createRequire } from "node:module";
+import path from "node:path";
 import { promisify } from "node:util";
 import ffmpegPath from "ffmpeg-static";
 import type { Browser } from "playwright";
 
 const run = promisify(execFile);
+
+// npm may skip the step that downloads ffmpeg, so do it here if it is missing.
+async function getFfmpeg() {
+  if (existsSync(ffmpegPath!)) return;
+  console.log("Downloading ffmpeg for the GIF (first time only)");
+  const folder = path.dirname(createRequire(import.meta.url).resolve("ffmpeg-static"));
+  await run(process.execPath, ["install.js"], { cwd: folder, maxBuffer: 50_000_000 });
+}
 
 // Record the page scrolling to the bottom and save it as a GIF. "changed" are
 // the heights on the page that are new, where the scrolling slows down.
@@ -61,6 +72,7 @@ export async function recordGif(
   // video -> GIF (12 frames per second, 800px wide to keep the file small)
   const filter =
     "fps=12,scale=800:-1,split[a][b];[a]palettegen[p];[b][p]paletteuse";
+  await getFfmpeg();
   await run(ffmpegPath!, ["-y", "-ss", String(skip), "-i", video, "-vf", filter, out]);
 
   // remove the temporary video files

@@ -1,19 +1,21 @@
 {
-  "name": "@shipshot/core",
-  "version": "0.0.1",
-  "private": false,
+  "name": "shipshot",
+  "version": "0.1.0",
+  "description": "Take before and after pictures of what you built and write your post. An MCP server for coding agents.",
+  "license": "MIT",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    }
+  "bin": {
+    "shipshot": "dist/mcp.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=24"
   },
   "scripts": {
-    "build": "tsup src/index.ts --format esm --dts",
-    "test": "vitest run",
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -30,5 +32,10 @@
   "devDependencies": {
     "@types/node": "26.4.1",
     "@types/pngjs": "^6.0.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/siddreddy07/shipshot.git",
+    "directory": "packages/core"
   }
 }

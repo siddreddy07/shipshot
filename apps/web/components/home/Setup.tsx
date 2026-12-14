@@ -11,7 +11,7 @@ const steps = [
   {
     title: "Connect it",
     say: "Only once. Use your own folder path.",
-    code: "pnpm --filter @shipshot/core exec playwright install chromium\nclaude mcp add -s user shipshot -- node path/to/shipshot/packages/core/src/mcp.ts",
+    code: "pnpm --filter shipshot exec playwright install chromium\nclaude mcp add -s user shipshot -- node path/to/shipshot/packages/core/src/mcp.ts",
   },
   {
     title: "Ask",

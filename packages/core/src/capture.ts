@@ -2,9 +2,10 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import pixelmatch from "pixelmatch";
-import { chromium, type Page } from "playwright";
+import { type Page } from "playwright";
 import { PNG } from "pngjs";
 import sharp from "sharp";
+import { openBrowser } from "./browser.ts";
 import { startOldSite } from "./before.ts";
 import { findBlock, findSpots, saveChangeImages, type Block } from "./compose.ts";
 import { recordGif } from "./record.ts";
@@ -69,7 +70,7 @@ export async function captureScreens(
   const pages = path.join(repoRoot, ".shipshot", "pages");
   await mkdir(pages, { recursive: true });
 
-  const browser = await chromium.launch();
+  const browser = await openBrowser();
   // reducedMotion: ask sites to skip animations, so shots are not half-faded
   const page = await browser.newPage({
     reducedMotion: "reduce",
