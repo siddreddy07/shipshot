@@ -24,6 +24,7 @@ const facts = [
     name: "shipshot",
     description: about,
     url: siteUrl,
+    image: `${siteUrl}/logo.png`,
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Windows, macOS, Linux",
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },

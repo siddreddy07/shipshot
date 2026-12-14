@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import logo from "@/public/logo.png";
 import { Signature } from "./Signature";
 import { Words } from "./Words";
 import { github, wrap } from "./shared";
@@ -7,14 +9,15 @@ import { github, wrap } from "./shared";
 export function Footer() {
   return (
     <footer className={`${wrap} px-2 py-7 lg:py-10`}>
-      <div className="flex items-center justify-between">
-        <p>
-          <span className="block font-display text-2xl">shipshot</span>
-          <span className="text-sm text-mute">
-            Build it. Snap it. Post it.
-          </span>
-        </p>
-        <nav className="flex gap-5 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Image src={logo} alt="" className="size-10" />
+          <p>
+            <span className="block font-display text-2xl">shipshot</span>
+            <span className="text-sm text-mute">Build it. Snap it. Post it.</span>
+          </p>
+        </div>
+        <nav className="flex gap-5 text-sm [&>a]:flex [&>a]:min-h-11 [&>a]:items-center">
           <Link href="/docs">Docs</Link>
           <Link href="/contact">Contact</Link>
           <a href={github}>GitHub</a>
