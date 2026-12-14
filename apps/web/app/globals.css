@@ -54,6 +54,30 @@
     }
   }
 
+  /* a pen line drawing itself from one end to the other */
+  --animate-draw: draw 8s linear both;
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* a popover tapped open on a phone goes away by itself */
+  --animate-peek: peek 3s forwards;
+  @keyframes peek {
+    0%,
+    80% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
   /* a panel fading in when its tab is picked */
   --animate-tab: tab-in 0.45s ease-out;
   @keyframes tab-in {

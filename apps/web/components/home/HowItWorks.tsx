@@ -20,6 +20,7 @@ export function HowItWorks() {
       <Tabs
         labels={["Build", "Pictures", "Post"]}
         seconds={6}
+        long={{ panel: 2, seconds: 40 }} // Post: five styles, 8s each
         barClass="lg:hidden"
         stackClass="max-lg:col-start-1 max-lg:row-start-1"
         hideClass="max-lg:invisible"
@@ -66,7 +67,7 @@ export function HowItWorks() {
         <article className={card}>
           <h3 className={cardTitle}>shipshot takes the pictures.</h3>
           <p className={`${cardText} mb-4 lg:mb-7`}>
-            Before, after and a short moving clip of every screen you changed.
+            Before and after of just the part you changed, plus a GIF that slows down there.
           </p>
           <Image
             src={gif}
@@ -77,7 +78,11 @@ export function HowItWorks() {
         </article>
 
         <article className={card}>
-          <h3 className={`${cardTitle} mb-7 max-lg:hidden`}>Post it.</h3>
+          <h3 className={`${cardTitle} max-lg:hidden`}>Post it.</h3>
+          <p className={`${cardText} mb-4`}>
+            Claude writes it in the style you pick. You see it on a preview page,
+            copy it and post it yourself.
+          </p>
           <Posts />
         </article>
       </Tabs>

@@ -6,17 +6,17 @@ const steps = [
   {
     title: "Get it",
     say: "Copy shipshot to your computer.",
-    code: "git clone https://github.com/siddreddy07/shipshot\ncd shipshot",
+    code: "git clone https://github.com/siddreddy07/shipshot\ncd shipshot\npnpm install",
   },
   {
-    title: "Set it up",
-    say: "You only do this once.",
-    code: "pnpm install\npnpm --filter @shipshot/core exec playwright install chromium",
+    title: "Connect it",
+    say: "Only once. Use your own folder path.",
+    code: "pnpm --filter @shipshot/core exec playwright install chromium\nclaude mcp add -s user shipshot -- node path/to/shipshot/packages/core/src/mcp.ts",
   },
   {
-    title: "Ship",
-    say: "Run it in your project, while your app is running.",
-    code: "node path/to/shipshot/packages/core/src/index.ts",
+    title: "Ask",
+    say: "Start your app, then ask for your post.",
+    code: "use shipshot and write my post",
   },
 ];
 
@@ -95,7 +95,7 @@ export function Setup() {
                         ? "motion-safe:animate-type"
                         : "motion-safe:opacity-0"
                     }
-                    style={{ animationDelay: `${300 + n * 35}ms` }}
+                    style={{ animationDelay: `${300 + n * 22}ms` }}
                   >
                     {letter}
                   </span>

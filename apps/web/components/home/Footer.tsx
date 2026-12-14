@@ -22,7 +22,7 @@ export function Footer() {
           Made with creativity by <Signature />.
         </p>
         <p className="mx-auto mt-4 max-w-[60ch] text-sm leading-relaxed text-mute">
-          Disclaimer: shipshot is still being built, including its MCP server.
+          Disclaimer: shipshot is still being built.
           The sample posts on this page were written by hand.
         </p>
         <p className="mt-2 text-sm text-mute">© {new Date().getFullYear()} Siddharth Reddy</p>
