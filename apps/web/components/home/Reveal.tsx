@@ -85,13 +85,39 @@ export function Reveal() {
         });
       });
 
-      // sign-off: the letters pull together
+      // sign-off: plays once. Words rise, the name drops in letter by letter,
+      // then the pen underlines it. Nothing here changes the layout.
       all("[data-signoff]").forEach((line) => {
-        onScroll(line, "top bottom", "bottom bottom").from(line, {
-          letterSpacing: "0.35em",
-          opacity: 0,
-          ease: "none",
-        });
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: line,
+              start: "clamp(top 95%)",
+              once: true,
+            },
+          })
+          .from(line.querySelectorAll("[data-word]"), {
+            yPercent: 110,
+            duration: 0.6,
+            ease: "power3.out",
+            stagger: 0.08,
+          })
+          .from(
+            line.querySelectorAll("[data-letter]"),
+            {
+              y: -18,
+              opacity: 0,
+              duration: 0.45,
+              ease: "back.out(2.5)",
+              stagger: 0.05,
+            },
+            "-=0.3",
+          )
+          .from(
+            line.querySelector("[data-pen]"),
+            { strokeDashoffset: 1, duration: 0.7, ease: "power1.inOut" },
+            "-=0.2",
+          );
       });
     });
 

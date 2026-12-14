@@ -1,10 +1,11 @@
 import { Signature } from "./Signature";
+import { Words } from "./Words";
 import { github, wrap } from "./shared";
 
 // The bottom of the page.
 export function Footer() {
   return (
-    <footer data-section className={`${wrap} px-2 py-7 lg:py-10`}>
+    <footer className={`${wrap} px-2 py-7 lg:py-10`}>
       <div className="flex items-center justify-between">
         <p>
           <span className="block font-display text-2xl">shipshot</span>
@@ -18,8 +19,12 @@ export function Footer() {
       </div>
 
       <div className="mt-5 border-t border-[#262626] pt-5 text-center lg:mt-8 lg:pt-8">
+        {/* on small screens the name gets its own line, a bit bigger */}
         <p data-signoff className="font-display text-2xl">
-          Made with creativity by <Signature />.
+          <Words text="Made with creativity by" />
+          <span className="max-lg:mt-1 max-lg:block max-lg:text-4xl">
+            <Signature />.
+          </span>
         </p>
         <p className="mx-auto mt-4 max-w-[60ch] text-sm leading-relaxed text-mute">
           Disclaimer: shipshot is still being built.
