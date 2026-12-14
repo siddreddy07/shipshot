@@ -6,8 +6,14 @@ import type { Browser } from "playwright";
 
 const run = promisify(execFile);
 
-// Record a few seconds of the page and save it as a GIF.
-export async function recordGif(browser: Browser, url: string, out: string) {
+// Record the page scrolling to the bottom and save it as a GIF. "changed" are
+// the heights on the page that are new, where the scrolling slows down.
+export async function recordGif(
+  browser: Browser,
+  url: string,
+  out: string,
+  changed: number[],
+) {
   const video = out.replace(".gif", ".webm"); // temporary file
   const size = { width: 1280, height: 720 };
 
@@ -25,9 +31,22 @@ export async function recordGif(browser: Browser, url: string, out: string) {
 
   await page.waitForTimeout(2500); // let the opening animation play
 
-  // scroll down slowly, a little at a time
-  for (let i = 0; i < 60; i++) {
-    await page.mouse.wheel(0, 40);
+  // scroll to the bottom: quickly past old parts, slowly over new ones
+  let wasSlow = true; // the first screen was already shown above
+  let lastY = -1;
+  for (let i = 0; i < 600; i++) {
+    const [y, end] = (await page.evaluate(
+      "[scrollY, document.documentElement.scrollHeight - innerHeight]",
+    )) as [number, number];
+    if (y >= end - 1 || (i > 10 && y === lastY)) break; // bottom, or stuck
+    lastY = y;
+
+    // is something new in the middle part of the screen?
+    const slow = changed.some((row) => row > y + 150 && row < y + 570);
+    if (slow && !wasSlow) await page.waitForTimeout(1200); // stop and look
+    wasSlow = slow;
+
+    await page.mouse.wheel(0, slow ? 15 : 80);
     await page.waitForTimeout(50);
   }
 
