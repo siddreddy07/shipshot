@@ -5,6 +5,7 @@ import pixelmatch from "pixelmatch";
 import { chromium, type Page } from "playwright";
 import { PNG } from "pngjs";
 import sharp from "sharp";
+import { startOldSite } from "./before.ts";
 import { findSpots, saveChangeImages } from "./compose.ts";
 import { recordGif } from "./record.ts";
 
@@ -28,6 +29,16 @@ async function loadEverything(page: Page) {
   await page.evaluate("window.scrollTo({ top: 0, behavior: 'instant' })");
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(500);
+}
+
+// The whole page, kept in memory, not saved yet.
+async function photograph(page: Page, url: string) {
+  await page.goto(url, { waitUntil: "networkidle" });
+  await loadEverything(page);
+  return page.screenshot({
+    fullPage: true,
+    animations: "disabled", // moving gradients would look like a change
+  });
 }
 
 export async function captureScreens(
@@ -61,32 +72,38 @@ export async function captureScreens(
     await request.fulfill({ contentType: "image/png", body: firstFrame });
   });
 
+  // the last commit, started only if a page needs it
+  let oldSite: Awaited<ReturnType<typeof startOldSite>> | undefined;
+
   for (const route of routes) {
     // "/" becomes "home", "/blog/new" becomes "blog-new"
     const name = route.slice(1).replaceAll("/", "-") || "home";
     const last = path.join(pages, name + ".png");
 
-    await page.goto(baseUrl + route, { waitUntil: "networkidle" });
-    await loadEverything(page);
-    // the whole page, kept in memory, not saved yet
-    const shot = await page.screenshot({
-      fullPage: true,
-      animations: "disabled", // moving gradients would look like a change
-    });
+    const shot = await photograph(page, baseUrl + route);
 
     const url = baseUrl + route;
     const motionFile = path.join(pages, name + ".motion");
     const oldMotion = await readFile(motionFile, "utf-8").catch(() => "");
 
-    // a first run has nothing to compare with, it only remembers the page
-    if (!existsSync(last)) {
+    let oldShot: Buffer | null = existsSync(last) ? await readFile(last) : null;
+
+    // Nothing to compare with, or the saved picture already shows the change and
+    // there are no images yet: make "before" from the last commit instead.
+    const compare = path.join(folder, name + "-compare.png");
+    if (!oldShot || (isSame(oldShot, shot) && !existsSync(compare))) {
+      oldSite ??= await startOldSite(repoRoot);
+      if (oldSite) oldShot = await photograph(page, oldSite.url + route);
+    }
+
+    // still nothing: only remember the page
+    if (!oldShot) {
       await writeFile(last, shot);
       await writeFile(motionFile, motion);
       console.log("First picture taken, changes show from the next run:", route);
       continue;
     }
 
-    const oldShot = await readFile(last);
     const looksSame = isSame(oldShot, shot);
     const newMotion = motion !== "" && motion !== oldMotion;
     if (looksSame && !newMotion) {
@@ -101,8 +118,6 @@ export async function captureScreens(
       Math.max(s.newEnd - s.newTop, s.oldEnd - s.oldTop);
     const biggest = [...spots].sort((a, b) => size(b) - size(a)).slice(0, 1);
     saved.push(...(await saveChangeImages(oldShot, shot, folder, name, biggest)));
-    await writeFile(last, shot);
-
     // every line of every spot, so the GIF knows where to slow down
     const changed = spots.flatMap((spot) =>
       Array.from(
@@ -113,9 +128,11 @@ export async function captureScreens(
     const gif = path.join(folder, name + ".gif");
     await recordGif(browser, url, gif, changed);
     saved.push(gif);
+    await writeFile(last, shot);
     await writeFile(motionFile, motion);
   }
 
+  await oldSite?.stop();
   await browser.close();
   return saved;
 }
