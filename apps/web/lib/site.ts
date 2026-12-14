@@ -6,7 +6,7 @@ export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL || (vercel ? `https://${vercel}` : "http://localhost:3000");
 
 export const about =
-  "shipshot is a free, open-source MCP server for coding agents. It takes before and after pictures of what you changed, and your agent writes your post for X and LinkedIn.";
+  "A free MCP server for coding agents. It takes before and after pictures of what you changed, and your agent writes your post for X and LinkedIn.";
 
 // Shown on the homepage, and given to search engines and AI answers.
 export const questions = [

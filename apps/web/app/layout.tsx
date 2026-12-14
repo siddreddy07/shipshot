@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { DM_Sans, Instrument_Serif } from "next/font/google";
 import { about, siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -27,9 +27,14 @@ export const metadata: Metadata = {
   authors: [{ name: "Siddharth Reddy", url: "https://siddharth-reddy.cv" }],
   creator: "Siddharth Reddy",
   // each page fills in its own title and description here
-  openGraph: { siteName: "shipshot", type: "website", locale: "en_US" },
+  openGraph: { siteName: "shipshot", type: "website", locale: "en_US", url: "./" }, // "./" is this page
+  applicationName: "shipshot",
+  category: "developer tools",
   twitter: { card: "summary_large_image" },
 };
+
+// the colour phones paint around the page
+export const viewport: Viewport = { themeColor: "#0b0b0b", colorScheme: "dark" };
 
 export default function RootLayout({
   children,
