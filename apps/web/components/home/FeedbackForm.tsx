@@ -5,7 +5,7 @@ import { Loader2Icon } from "lucide-react";
 import { startTransition, useActionState, useEffect, type FormEvent } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { send } from "./send";
-import { button, github } from "./shared";
+import { button, email, github } from "./shared";
 
 const input =
   "w-full rounded-xl border border-white/10 bg-[#151515] px-3.5 py-2.5 text-[15px] text-ink placeholder:text-mute focus-visible:border-sky focus-visible:outline-none disabled:opacity-50";
@@ -28,13 +28,12 @@ function celebrate() {
   }
 }
 
-function Form({ kind }: { kind: "testimonial" | "help" }) {
+function Form() {
   const [sent, action, sending] = useActionState(send, null);
-  const help = kind === "help";
 
   useEffect(() => {
-    if (sent?.ok && !help) celebrate();
-  }, [sent, help]);
+    if (sent?.ok) celebrate();
+  }, [sent]);
 
   // sent this way, what was typed stays if something goes wrong
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -55,23 +54,18 @@ function Form({ kind }: { kind: "testimonial" | "help" }) {
     <form onSubmit={submit} aria-busy={sending}>
       {/* everything is locked while it saves, so it can't be sent twice */}
       <fieldset disabled={sending} className="flex min-w-0 flex-col gap-3">
-        <input type="hidden" name="kind" value={kind} />
         {/* a trap for bots, hidden from people */}
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
         <input name="name" required minLength={2} maxLength={60} placeholder="Your name" aria-label="Your name" className={input} />
-        {help ? (
-          <input name="email" type="email" required maxLength={120} placeholder="Your email (only we see it)" aria-label="Your email" className={input} />
-        ) : (
-          <input name="about" required minLength={2} maxLength={80} placeholder="What you do, like: indie developer" aria-label="What you do" className={input} />
-        )}
+        <input name="about" required minLength={2} maxLength={80} placeholder="What you do, like: indie developer" aria-label="What you do" className={input} />
         <textarea
           name="message"
           required
           minLength={10}
-          maxLength={help ? 1000 : 400}
+          maxLength={400}
           rows={4}
-          placeholder={help ? "What do you need help with?" : "What did you think of shipshot?"}
+          placeholder="What did you think of shipshot?"
           aria-label="Message"
           className={input}
         />
@@ -93,7 +87,7 @@ function Form({ kind }: { kind: "testimonial" | "help" }) {
   );
 }
 
-// One box for both: say something nice, or ask for help.
+// One box for both: say something nice, or ask for help by email.
 export function FeedbackForm() {
   return (
     <Tabs defaultValue="testimonial" className="gap-4">
@@ -107,11 +101,18 @@ export function FeedbackForm() {
         </TabsTrigger>
       </TabsList>
       <TabsContent value="testimonial">
-        <Form kind="testimonial" />
+        <Form />
       </TabsContent>
-      <TabsContent value="help" className="flex flex-col gap-4">
-        <Form kind="help" />
-        <p className="text-center text-sm text-mute">
+      <TabsContent value="help" className="flex flex-col items-center gap-4 py-6 text-center">
+        <p className="max-w-[34ch] leading-relaxed text-mute">
+          Stuck, or something broke? Send an email and say what happened.
+        </p>
+        <a className={`${button} w-full bg-ink text-paper`} href={`mailto:${email}?subject=shipshot%20help`}>
+          Email us
+        </a>
+        {/* written out too, for people without a mail app set up */}
+        <p className="text-sm wrap-anywhere select-all">{email}</p>
+        <p className="text-sm text-mute">
           Found a bug?{" "}
           <a className="underline underline-offset-4 hover:text-ink" href={`${github}/issues`}>
             Open an issue on GitHub

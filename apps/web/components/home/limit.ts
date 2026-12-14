@@ -3,19 +3,14 @@ import { Ratelimit } from "@upstash/ratelimit";
 import { headers } from "next/headers";
 import { redis } from "@/lib/redis";
 
-// How often one visitor may send each form. The counters expire after a day.
-const make = (times: number, prefix: string) =>
-  redis && new Ratelimit({ redis, limiter: Ratelimit.fixedWindow(times, "1 d"), prefix });
-
-const limiters = {
-  testimonial: make(1, "shipshot:testimonial"),
-  help: make(3, "shipshot:help"),
-};
+// One testimonial a day for each visitor. The counter expires after a day.
+const limiter =
+  redis &&
+  new Ratelimit({ redis, limiter: Ratelimit.fixedWindow(1, "1 d"), prefix: "shipshot:testimonial" });
 
 // Counts one try. "allowed" is false when today's tries are used up, and
 // "giveBack" returns them if the sending failed.
-export async function limit(kind: keyof typeof limiters) {
-  const limiter = limiters[kind];
+export async function limit() {
   if (!limiter) return { allowed: true, giveBack: async () => {} };
 
   // only a scrambled form of the address is stored

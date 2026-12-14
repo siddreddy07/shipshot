@@ -1,3 +1,6 @@
+// where "Get help" sends people
+export const email = "siddharthreddy627@gmail.com";
+
 export const github = "https://github.com/siddreddy07/shipshot";
 
 // classes that are used more than once

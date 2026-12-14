@@ -16,7 +16,7 @@ export const revalidate = 86400; // seconds, for the year in the footer
 // what happens after you send something
 const notes = [
   ["A testimonial", "Your name, what you do and a few lines. It shows on the homepage once approved."],
-  ["A question", "Choose “Get help” and leave your email. Only we see it, and we reply there."],
+  ["A question", "Choose “Get help” and send an email. The reply comes to your inbox."],
   ["A bug", "GitHub is the best place, so others can see it and follow along."],
 ];
 
