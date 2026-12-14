@@ -1,6 +1,6 @@
 {
   "name": "shipshot",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Take before and after pictures of what you built and write your post. An MCP server for coding agents.",
   "license": "MIT",
   "type": "module",

@@ -5,12 +5,18 @@ Take before and after pictures of what you built, and let your coding agent writ
 Connect it with one command. Node 24 or newer is needed.
 
 ```sh
-claude mcp add -s user shipshot -- npx -y shipshot
+claude mcp add -s user shipshot -- npx -y shipshot@latest
 ```
 
 The browser and ffmpeg are downloaded the first time they are needed.
 
 From a clone of the repo, Node runs the TypeScript files directly, with no build step.
+
+## Usage count
+
+shipshot counts how many people use it. It sends a random ID made on your computer, the version
+and your system (such as `win32`), and nothing about your project or posts. Turn it off with the
+environment variable `SHIPSHOT_TELEMETRY=0` (`DO_NOT_TRACK=1` works too).
 
 ## Run it
 
@@ -47,6 +53,7 @@ node /path/to/shipshot/packages/core/src/index.ts
 | `compose.ts` | Finds the changed part, crops it, makes the compare image |
 | `record.ts` | The scrolling GIF |
 | `motion.ts` | Spots animation changes that a still picture would miss |
+| `usage.ts` | Anonymous count of people using shipshot |
 | `card.ts` | The change card for backend work |
 | `prompt.ts` | Post styles and writing rules |
 | `safety.ts` | Hides private files and secrets |

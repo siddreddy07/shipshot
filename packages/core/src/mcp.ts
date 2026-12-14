@@ -10,6 +10,7 @@ import { readConfig } from "./config.ts";
 import { getProjectDay, getRepoRoot, getUserName } from "./git.ts";
 import { writePreview } from "./preview.ts";
 import { platforms, styles, writingRules } from "./prompt.ts";
+import { countUse } from "./usage.ts";
 import { runShipshot } from "./run.ts";
 import { removeSecrets } from "./safety.ts";
 
@@ -66,7 +67,7 @@ function openInBrowser(file: string) {
 }
 
 serveStdio(() => {
-  const server = new McpServer({ name: "shipshot", version: "0.0.1" });
+  const server = new McpServer({ name: "shipshot", version: "0.1.1" });
 
   server.registerTool(
     "get_changes",
@@ -101,13 +102,16 @@ serveStdio(() => {
 
       await writeFile(statsFile(repoRoot), JSON.stringify(stats));
 
+      const rules = writingRules(
+        style.data,
+        await getProjectDay(config.startDate),
+        config.name ?? path.basename(repoRoot),
+        platform.data,
+      );
+      const note = await countUse("0.1.1");
+
       const result: z.infer<typeof output> = {
-        instructions: writingRules(
-          style.data,
-          await getProjectDay(config.startDate),
-          config.name ?? path.basename(repoRoot),
-          platform.data,
-        ),
+        instructions: note ? `${rules}\n\n${note}` : rules,
         platform: platform.data,
         style: style.data,
         pages: routes,
