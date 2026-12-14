@@ -2,7 +2,7 @@
 
 Take before and after pictures of what you built, and let your coding agent write the post.
 
-Once published, connect it with one command. Node 24 or newer is needed.
+Connect it with one command. Node 24 or newer is needed.
 
 ```sh
 claude mcp add -s user shipshot -- npx -y shipshot
@@ -42,6 +42,7 @@ node /path/to/shipshot/packages/core/src/index.ts
 | `changes.ts` | What changed since the last run |
 | `routes.ts` | Which pages to photograph |
 | `capture.ts` | Screenshots of the running app |
+| `browser.ts` | Opens the browser, downloading it the first time |
 | `before.ts` | A temporary copy of the last commit, for a "before" picture |
 | `compose.ts` | Finds the changed part, crops it, makes the compare image |
 | `record.ts` | The scrolling GIF |
