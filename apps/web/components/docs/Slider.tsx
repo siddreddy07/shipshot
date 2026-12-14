@@ -5,7 +5,11 @@ import { useState } from "react";
 function Signoff({ after }: { after?: boolean }) {
   return (
     <p className="font-display text-[clamp(19px,4.4vw,34px)] whitespace-nowrap">
-      Made with creativity by{" "}
+      Made with{" "}
+      <span role="img" aria-label="love" className="text-sky">
+        {"\u2665\uFE0E"}
+      </span>{" "}
+      by{" "}
       <span className="relative inline-block">
         Siddharth
         {after ? (

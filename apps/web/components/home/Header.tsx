@@ -12,6 +12,9 @@ export function Header() {
         <Link className="py-2 text-sm" href="/docs">
           Docs
         </Link>
+        <Link className="py-2 text-sm" href="/contact">
+          Contact
+        </Link>
         <a className="py-2 text-sm" href={github}>
           GitHub
         </a>
